@@ -132,6 +132,62 @@ A chave `excluidos` lista todos os restaurantes descartados na etapa de filtrage
 
 ---
 
+## Interface TypeScript
+
+Tipagem completa do JSON de saída para uso em sistemas que consomem ou analisam os dados.
+
+```typescript
+interface AiqfomeResult {
+  metadata: Metadata;
+  restaurantes: Restaurante[];
+  excluidos: RestauranteExcluido[];
+}
+
+interface Metadata {
+  cidade: string;                      // ex: "Pato Branco - PR"
+  fonte: string;                       // URL da listagem
+  data_coleta: string;                 // ISO 8601, ex: "2026-03-11T08:04:55.077879"
+  total_incluidos: number;
+  total_excluidos: number;
+  filtro_categorias_alvo: string[];    // ex: ["pizza", "calzone"]
+}
+
+interface Restaurante {
+  nome: string;
+  url: string;
+  categorias_card: string;             // categorias anunciadas na listagem, ex: "Pizza, Calzone"
+  categorias: Secao[];                 // seções do cardápio (exceto combos)
+  combos: Secao[];                     // seções identificadas como combo
+  erro?: string;                       // presente apenas quando o scraping da página falhou
+}
+
+interface Secao {
+  categoria: string;                   // nome da seção, ex: "Pizzas", "Pizza Broto"
+  tamanhos_disponiveis: string[];      // ex: ["Broto (6 fatias)", "Grande (12 fatias)"]
+  itens: Item[];
+  horario?: string;                    // ex: "18:00 - 23:30", presente só quando informado
+}
+
+interface Item {
+  nome: string;                        // sabor ou nome do produto
+  descricao: string | null;            // ingredientes/descrição, null quando ausente
+  precos_por_tamanho: Record<string, Preco>; // chave = tamanho (mesmo valor de tamanhos_disponiveis)
+}
+
+interface Preco {
+  preco: string;                       // preço atual, ex: "R$ 72,00"
+  preco_original: string | null;       // preço antes do desconto, null se não há promoção
+}
+
+interface RestauranteExcluido {
+  nome: string;
+  url: string;
+  categorias_card: string;             // categorias que levaram à exclusão
+}
+```
+
+---
+
 ## Diagnóstico
 
 Se o scraper rodar e não encontrar nenhum restaurante, ele salva automaticamente o HTML da página de listagem em `debug_listagem.html` na pasta do script. Abra esse arquivo no browser e inspecione os links — provavelmente o site mudou a estrutura dos cards ou a URL da cidade.
